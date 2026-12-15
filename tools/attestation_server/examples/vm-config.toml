@@ -60,15 +60,17 @@ family_id = "00000000000000000000000000000000"
 image_id =  "00000000000000000000000000000000"
 
 
-# Request the minimum version number that the host can use
-# for certain security relevant software components
-# Use the "sev-feature-info" tool on the host to discover the
-# currently used values
-# The attestation report contains 3 different variants for the
-# TCB: committed, launch and current
-# We check against the committed version as this ensures that the hypervisor
-# cannot use a version older than this. However, the commmited version
-# might be lower than the version reported by the tool.
+# WARNING: The example TCB values below were specific to our development
+# machine at the time of writing and may no longer be secure. They are not
+# recommended minimums. Choose minimums for your platform based on current
+# security advisories and your security requirements.
+#
+# The verifier checks each component of the trusted computing base (TCB)
+# separately: bootloader, TEE, SNP firmware, and microcode.
+#
+# The committed TCB sets the rollback limit at attestation time. During
+# a provisional update, sev-feature-info may show newer versions, but the
+# platform can still roll back to the committed versions.
 [min_commited_tcb]
 bootloader = 3
 tee = 0
@@ -76,6 +78,24 @@ snp = 14
 microcode = 209
 # reserved fields (do not change)
 _reserved = [0, 0, 0, 0]
+
+# The launch TCB records the versions running when the VM was launched or
+# imported. Updating and committing firmware later does not change this record
+# or rule out a compromise before the update.
+#
+# By default, the verifier applies min_commited_tcb to both checks. For
+# example, if a VM launched with SNP firmware security version 14 and the
+# host later committed version 15, requiring 15 for both checks would pass
+# the committed TCB check but fail the launch TCB check.
+#
+# OPTIONAL: Uncomment the entire section below to set independent launch
+# minimums. Leave the reserved bytes unchanged.
+# [min_launch_tcb]
+# bootloader = 3
+# tee = 0
+# snp = 14
+# microcode = 209
+# _reserved = [0, 0, 0, 0]
 
 
 # References

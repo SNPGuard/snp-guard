@@ -28,10 +28,10 @@ pub struct VMDescription {
     pub initrd_file: String,
     pub kernel_cmdline: String,
     pub platform_info: PlatformInfo,
-    ///Mininum required committed version numbers
-    ///Committed means that the platform cannot be rolled back to a prior
-    ///version
+    /// Minimum committed TCB component versions.
     pub min_commited_tcb: TcbVersion,
+    /// Minimum launch TCB component versions. Defaults to `min_commited_tcb`.
+    pub min_launch_tcb: Option<TcbVersion>,
     /// Policy passed to QEMU and reflected in the attestation report
     pub guest_policy: GuestPolicy,
     #[serde(with = "HexForm")]
@@ -82,7 +82,19 @@ mod test {
             "Expected\n\n{}",
             toml::to_string_pretty(&VMDescription::default()).unwrap()
         );
-        let _conf: VMDescription =
-            toml::from_str(&fs::read_to_string("./examples/vm-config.toml").unwrap()).unwrap();
+        let template = fs::read_to_string("./examples/vm-config.toml").unwrap();
+        let conf: VMDescription = toml::from_str(&template).unwrap();
+        assert!(conf.min_launch_tcb.is_none());
+
+        let config = template + r#"
+[min_launch_tcb]
+bootloader = 3
+tee = 0
+snp = 15
+microcode = 209
+_reserved = [0, 0, 0, 0]
+"#;
+        let conf: VMDescription = toml::from_str(&config).unwrap();
+        assert_eq!(conf.min_launch_tcb.unwrap().snp, 15);
     }
 }

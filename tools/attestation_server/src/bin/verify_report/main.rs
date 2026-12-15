@@ -179,6 +179,7 @@ fn run(args: &Args) -> Result<(), UserError> {
         id_block_data,
         Some(vm_description.guest_policy),
         Some(vm_description.min_commited_tcb),
+        vm_description.min_launch_tcb,
         Some(vm_description.platform_info),
         Some(report_data_validator),
         None, //We don't use host data right now
