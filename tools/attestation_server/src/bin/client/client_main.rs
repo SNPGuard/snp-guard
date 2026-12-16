@@ -177,7 +177,7 @@ let vcek_cert = vcek_resolver
     .get_vceck_cert(
         attestation_report.chip_id,
         vm_description.host_cpu_family,
-        &attestation_report.committed_tcb,
+        &attestation_report.reported_tcb,
     )
     .whatever_context(format!(
         "failed to download vcek cert for cpu family {}, chip_id 0x{}",
@@ -208,6 +208,7 @@ let vcek_cert = vcek_resolver
         id_block_data,
         Some(vm_description.guest_policy),
         Some(vm_description.min_commited_tcb),
+        vm_description.min_launch_tcb,
         Some(vm_description.platform_info),
         Some(report_data_validator),
         None, //We don't use host data right now

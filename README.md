@@ -406,7 +406,22 @@ correct (the template contains useful information to understand them):
 
 - `host_cpu_family`
 - `platform_info`
-- `min_commited_tcb`
+- `min_commited_tcb`: minimum versions for the platform's **committed TCB**.
+  At attestation time, the committed TCB sets the rollback limit for each
+  component. The platform can run newer firmware while an update is provisional,
+  but it can still roll back to the committed version.
+- `min_launch_tcb` (optional): minimum versions for the **launch TCB**.
+  This records the versions running when the VM was launched or imported.
+  Updating and committing firmware later does not change that record.
+
+The verifier checks each component of the trusted computing base (TCB)
+separately: bootloader, TEE, SNP firmware, and microcode. If you omit
+`min_launch_tcb`, the verifier uses `min_commited_tcb` for both checks.
+
+For example, suppose a VM launched with SNP firmware security version 14
+and the host later committed version 15. If both checks require version 15,
+the VM passes the committed TCB check but fails the launch TCB check. The
+update alone cannot rule out a compromise that occurred before it was applied.
 
 ## Run integrity-only workflow
 
